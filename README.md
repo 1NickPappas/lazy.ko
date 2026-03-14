@@ -19,13 +19,14 @@ and no shell access. Every feature is designed around that reality.
 
 > 🚧 Early development — v0.1.0 in progress
 
-| Release | Codename         | Status      |
-|---------|-----------------|-------------|
-| v0.1.0  | Stable Ground   | 🔨 Building |
-| v0.2.0  | Know What You Have | 📋 Planned |
-| v0.3.0  | Don't Load What You Don't Need | 📋 Planned |
-| v0.4.0  | See What's Happening | 📋 Planned |
-| v0.5.0  | The Full Stack  | 📋 Planned |
+| Release | Codename                       | Status      |
+|---------|--------------------------------|-------------|
+| v0.1.0  | Bootstrap                      | 🔨 Building |
+| v0.2.0  | Make It Safe                   | 📋 Planned  |
+| v0.3.0  | Don't Load What You Don't Need | 📋 Planned  |
+| v0.4.0  | Know What You Have             | 📋 Planned  |
+| v0.5.0  | See What's Happening           | 📋 Planned  |
+| v0.6.0  | The Full Stack                 | 📋 Planned  |
 
 See [CHANGELOG.md](./CHANGELOG.md) for progress.
 
