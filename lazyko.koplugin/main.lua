@@ -112,7 +112,92 @@ function LazyKo:addToMainMenu(menu_items)
             },
             {
                 text = _("Settings"),
-                sub_item_table = {},
+                sub_item_table = {
+                    {
+                        text_func = function()
+                            local token = self.settings:readSetting("github_token")
+                            if token then
+                                return _("GitHub token (set)")
+                            end
+                            return _("GitHub token (not set)")
+                        end,
+                        callback = function()
+                            local InputDialog = require("ui/widget/inputdialog")
+                            local UIManager = require("ui/uimanager")
+                            local dialog
+                            dialog = InputDialog:new{
+                                title = _("GitHub Personal Access Token"),
+                                input = self.settings:readSetting("github_token") or "",
+                                input_hint = "ghp_...",
+                                buttons = {
+                                    {
+                                        {
+                                            text = _("Cancel"),
+                                            id = "close",
+                                            callback = function()
+                                                UIManager:close(dialog)
+                                            end,
+                                        },
+                                        {
+                                            text = _("Clear"),
+                                            callback = function()
+                                                self.settings:saveSetting("github_token", nil)
+                                                self.settings:flush()
+                                                UIManager:close(dialog)
+                                            end,
+                                        },
+                                        {
+                                            text = _("Save"),
+                                            is_enter_default = true,
+                                            callback = function()
+                                                local token = dialog:getInputText()
+                                                if token and token ~= "" then
+                                                    self.settings:saveSetting("github_token", token)
+                                                else
+                                                    self.settings:saveSetting("github_token", nil)
+                                                end
+                                                self.settings:flush()
+                                                UIManager:close(dialog)
+                                            end,
+                                        },
+                                    },
+                                },
+                            }
+                            UIManager:show(dialog)
+                            dialog:onShowKeyboard()
+                        end,
+                    },
+                    {
+                        text = _("Check connection"),
+                        callback = function()
+                            local InfoMessage = require("ui/widget/infomessage")
+                            local UIManager = require("ui/uimanager")
+                            local NetworkMgr = require("ui/network/manager")
+                            if not NetworkMgr:isConnected() then
+                                UIManager:show(InfoMessage:new{
+                                    text = _("No network connection."),
+                                })
+                                return
+                            end
+                            local gh = require("github")
+                            local client = gh.new{ token = self.settings:readSetting("github_token") }
+                            local data, err = client:_api("rate_limit")
+                            if not data then
+                                UIManager:show(InfoMessage:new{
+                                    text = _("Connection failed: ") .. tostring(err),
+                                })
+                                return
+                            end
+                            local rl = client:check_rate_limit()
+                            UIManager:show(InfoMessage:new{
+                                text = _("Connected to GitHub!"
+                                    .. "\n\nRate limit: " .. tostring(rl.remaining)
+                                    .. "/" .. tostring(rl.limit)
+                                    .. "\nResets at: " .. os.date("%H:%M", rl.reset)),
+                            })
+                        end,
+                    },
+                },
             },
         },
     }
