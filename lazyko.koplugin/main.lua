@@ -50,7 +50,12 @@ function LazyKo:addToMainMenu(menu_items)
     local version = require("version")
 
     menu_items.lazyko = {
-        text = _("lazy.ko"),
+        text_func = function()
+            if self.update_count and self.update_count > 0 then
+                return _("lazy.ko") .. " (" .. self.update_count .. " " .. _("updates") .. ")"
+            end
+            return _("lazy.ko")
+        end,
         sorting_hint = "more_tools",
         sub_item_table = {
             {
@@ -78,9 +83,21 @@ function LazyKo:addToMainMenu(menu_items)
                 end,
                 sub_item_table_func = function()
                     local items = {}
+                    local statuses = self:_getStatuses()
                     for _, s in ipairs(self.specs) do
+                        local info = statuses[s.repo]
+                        local status_tag = ""
+                        if info then
+                            local st = info.status
+                            if st == "installed" then status_tag = " [installed]"
+                            elseif st == "update_available" then status_tag = " [update]"
+                            elseif st == "missing" then status_tag = " [missing]"
+                            elseif st == "pinned" then status_tag = " [pinned]"
+                            elseif st == "orphaned" then status_tag = " [orphaned]"
+                            end
+                        end
                         items[#items + 1] = {
-                            text = s.repo,
+                            text = s.repo .. status_tag,
                             sub_item_table = {
                                 {
                                     text = _("Info"),
@@ -92,6 +109,9 @@ function LazyKo:addToMainMenu(menu_items)
                                         if s.tag then details = details .. "\nTag: " .. s.tag end
                                         if s.commit then details = details .. "\nCommit: " .. s.commit end
                                         if s.pin then details = details .. "\nPinned" end
+                                        if info and info.lock then
+                                            details = details .. "\nSHA: " .. info.lock.sha:sub(1, 8)
+                                        end
                                         UIManager:show(InfoMessage:new{ text = details })
                                     end,
                                 },
@@ -129,6 +149,79 @@ function LazyKo:addToMainMenu(menu_items)
                     UIManager:show(InfoMessage:new{
                         text = table.concat(self.spec_errors, "\n\n"),
                     })
+                end,
+            },
+            {
+                text = _("Sync"),
+                callback = function()
+                    local ConfirmBox = require("ui/widget/confirmbox")
+                    local InfoMessage = require("ui/widget/infomessage")
+                    local UIManager = require("ui/uimanager")
+                    local NetworkMgr = require("ui/network/manager")
+
+                    if not NetworkMgr:isConnected() then
+                        NetworkMgr:runWhenOnline(function()
+                            -- re-trigger via menu
+                        end)
+                        return
+                    end
+
+                    UIManager:show(ConfirmBox:new{
+                        text = _("Run full sync? This will clean orphans, install missing, and update plugins."),
+                        ok_text = _("Sync"),
+                        ok_callback = function()
+                            UIManager:scheduleIn(0.1, function()
+                                local engine = self:_getSyncEngine()
+                                local result = engine:run(self:_getPluginsDir())
+                                local parts = {}
+                                if #result.cleaned > 0 then
+                                    parts[#parts + 1] = "Cleaned: " .. #result.cleaned
+                                end
+                                if #result.installed > 0 then
+                                    parts[#parts + 1] = "Installed: " .. #result.installed
+                                end
+                                if #result.updated > 0 then
+                                    parts[#parts + 1] = "Updated: " .. #result.updated
+                                end
+                                if #result.errors > 0 then
+                                    parts[#parts + 1] = "\nErrors:\n" .. table.concat(result.errors, "\n")
+                                end
+                                local msg = #parts > 0 and table.concat(parts, "\n") or "Everything up to date."
+                                UIManager:show(InfoMessage:new{ text = msg })
+                            end)
+                        end,
+                    })
+                end,
+            },
+            {
+                text = _("Check for updates"),
+                callback = function()
+                    local InfoMessage = require("ui/widget/infomessage")
+                    local UIManager = require("ui/uimanager")
+                    local NetworkMgr = require("ui/network/manager")
+
+                    if not NetworkMgr:isConnected() then
+                        UIManager:show(InfoMessage:new{
+                            text = _("No network connection."),
+                        })
+                        return
+                    end
+
+                    UIManager:scheduleIn(0.1, function()
+                        local statuses = self:_getStatuses()
+                        local engine = self:_getSyncEngine()
+                        local count = engine:check_updates(statuses)
+                        self.update_count = count
+                        if count > 0 then
+                            UIManager:show(InfoMessage:new{
+                                text = count .. _(" update(s) available."),
+                            })
+                        else
+                            UIManager:show(InfoMessage:new{
+                                text = _("All plugins up to date."),
+                            })
+                        end
+                    end)
                 end,
             },
             {
@@ -275,6 +368,23 @@ end
 function LazyKo:_getGithubClient()
     local gh = require("github")
     return gh.new{ token = self.settings:readSetting("github_token") }
+end
+
+function LazyKo:_getSyncEngine()
+    local s = require("sync")
+    local inst = require("installer")
+    local client = self:_getGithubClient()
+    local pipeline = inst.new(client)
+    return s.new(self.specs, self.lockfile, pipeline, client)
+end
+
+function LazyKo:_getStatuses()
+    local s = require("sync")
+    local inst = require("installer")
+    local client = self:_getGithubClient()
+    local pipeline = inst.new(client)
+    local engine = s.new(self.specs, self.lockfile, pipeline, client)
+    return engine:compute_status(self:_getPluginsDir())
 end
 
 function LazyKo:_installPlugin(spec)
