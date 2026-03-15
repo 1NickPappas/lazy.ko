@@ -9,18 +9,17 @@ local spec = {}
 local REPO_PATTERN = "^[%w%.%-_]+/[%w%.%-_]+$"
 
 local DEFAULTS = {
-    branch = nil,
-    tag = nil,
-    commit = nil,
     pin = false,
     lazy = false,
     enabled = true,
     priority = 50,
-    event = nil,
-    cond = nil,
-    init = nil,
-    config = nil,
     dependencies = {},
+}
+
+-- Keys that default to nil — pairs() skips nil values,
+-- so we list them explicitly to ensure they are copied from raw specs.
+local OPTIONAL_KEYS = {
+    "branch", "tag", "commit", "event", "cond", "init", "config",
 }
 
 function spec.load(config_path)
@@ -60,6 +59,13 @@ function spec.normalize(raw)
             entry[key] = raw[key]
         else
             entry[key] = default
+        end
+    end
+
+    -- Copy optional keys (nil-defaulting) from raw
+    for _, key in ipairs(OPTIONAL_KEYS) do
+        if raw[key] ~= nil then
+            entry[key] = raw[key]
         end
     end
 
