@@ -11,6 +11,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 ---
 
 ## [0.1.0] — Prometheus
+
+![Prometheus](assets/images/prometheus.png)
+
 > Prometheus shaped humanity from clay and stole fire from the gods.
 > This release forges the essential tools from nothing.
 
@@ -177,6 +180,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 ---
 
 ## [0.2.0] — Aegis
+
+![Aegis](assets/images/aegis.png)
+
 > The divine shield of Zeus and Athena — impenetrable, unyielding.
 > This release protects everything Prometheus built.
 
@@ -279,6 +285,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 ---
 
 ## [0.3.0] — Morpheus
+
+![Morpheus](assets/images/morpheus.png)
+
 > God of dreams — nothing wakes without purpose. Plugins sleep as
 > stubs until an event calls them to life. The lazy loading engine.
 
@@ -374,6 +383,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 ---
 
 ## [0.4.0] — Athena
+
+![Athena](assets/images/athena.png)
+
 > Goddess of wisdom — see the full picture before acting. Extended
 > metadata, dependency resolution, conflict detection, and the detail view.
 
@@ -448,6 +460,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 ---
 
 ## [0.5.0] — Argus
+
+![Argus](assets/images/argus.png)
+
 > The hundred-eyed giant who saw everything at once. Startup profiler,
 > health checks, load traces, background updates, and dependency graph.
 
@@ -539,6 +554,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 ---
 
 ## [0.6.0] — Olympus
+
+![Olympus](assets/images/olympus.png)
+
 > Where all the gods gather — the seat of the complete pantheon.
 > Config profiles, export/import, patches, dev mode, and the full UI.
 
