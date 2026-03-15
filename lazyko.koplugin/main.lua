@@ -40,6 +40,10 @@ function LazyKo:init()
     local spec = require("spec")
     self.config_path = DataStorage:getSettingsDir() .. "/lazyko.lua"
     self.specs, self.spec_errors = spec.parse(self.config_path)
+
+    -- Load lockfile
+    local lf = require("lockfile")
+    self.lockfile = lf.new()
 end
 
 function LazyKo:addToMainMenu(menu_items)
@@ -54,11 +58,17 @@ function LazyKo:addToMainMenu(menu_items)
                 callback = function()
                     local InfoMessage = require("ui/widget/infomessage")
                     local UIManager = require("ui/uimanager")
+                    local lock_info = ""
+                    if self.lockfile.last_written then
+                        lock_info = "\nLockfile updated: " .. self.lockfile.last_written
+                    end
                     UIManager:show(InfoMessage:new{
                         text = _("lazy.ko v" .. version.string
                             .. " — " .. version.name
                             .. "\n\nA modern, lazy plugin manager for KOReader."
-                            .. "\n\nSettings: " .. self.settings_path),
+                            .. "\n\nSettings: " .. self.settings_path
+                            .. "\nLockfile: " .. self.lockfile.path
+                            .. lock_info),
                     })
                 end,
             },
@@ -118,6 +128,49 @@ function LazyKo:addToMainMenu(menu_items)
                     local UIManager = require("ui/uimanager")
                     UIManager:show(InfoMessage:new{
                         text = table.concat(self.spec_errors, "\n\n"),
+                    })
+                end,
+            },
+            {
+                text = _("Restore from lockfile"),
+                callback = function()
+                    local ConfirmBox = require("ui/widget/confirmbox")
+                    local InfoMessage = require("ui/widget/infomessage")
+                    local UIManager = require("ui/uimanager")
+                    local NetworkMgr = require("ui/network/manager")
+
+                    local count = 0
+                    for _ in pairs(self.lockfile:all()) do count = count + 1 end
+                    if count == 0 then
+                        UIManager:show(InfoMessage:new{
+                            text = _("Lockfile is empty. Nothing to restore."),
+                        })
+                        return
+                    end
+
+                    if not NetworkMgr:isConnected() then
+                        UIManager:show(InfoMessage:new{
+                            text = _("No network connection."),
+                        })
+                        return
+                    end
+
+                    UIManager:show(ConfirmBox:new{
+                        text = _("Restore " .. count .. " plugin(s) from lockfile?"),
+                        ok_text = _("Restore"),
+                        ok_callback = function()
+                            UIManager:scheduleIn(0.1, function()
+                                local inst = require("installer")
+                                local client = self:_getGithubClient()
+                                local pipeline = inst.new(client)
+                                local results, errors = self.lockfile:restore(pipeline, self:_getPluginsDir())
+                                local msg = _("Restored " .. #results .. " plugin(s).")
+                                if #errors > 0 then
+                                    msg = msg .. "\n\nErrors:\n" .. table.concat(errors, "\n")
+                                end
+                                UIManager:show(InfoMessage:new{ text = msg })
+                            end)
+                        end,
                     })
                 end,
             },
@@ -258,6 +311,7 @@ function LazyKo:_installPlugin(spec)
                     })
                     return
                 end
+                self.lockfile:add(result)
                 UIManager:show(InfoMessage:new{
                     text = _("Installed " .. result.name .. "\nSHA: " .. result.sha:sub(1, 8)),
                 })

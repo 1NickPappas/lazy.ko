@@ -1,4 +1,4 @@
 return {
-    string = "0.1.4",
+    string = "0.1.5",
     name = "Prometheus",
 }
