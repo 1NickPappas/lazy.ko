@@ -92,3 +92,103 @@ describe("spec.validate", function()
         assert.truthy(#errs > 0)
     end)
 end)
+
+describe("spec.normalize — extra", function() -- extra
+    it("returns error for nil input", function()
+        local entry, err = spec.normalize(nil)
+        assert.is_nil(entry)
+        assert.is_string(err)
+    end)
+
+    it("returns error when positional [1] is non-string", function()
+        local entry, err = spec.normalize({ 123 })
+        assert.is_nil(entry)
+        assert.is_string(err)
+    end)
+end)
+
+describe("spec.validate — extra", function() -- extra
+    local function make(overrides)
+        local entry = {
+            repo = "owner/repo",
+            pin = false,
+            lazy = false,
+            enabled = true,
+            priority = 50,
+            dependencies = {},
+        }
+        if overrides then
+            for k, v in pairs(overrides) do entry[k] = v end
+        end
+        return entry
+    end
+
+    it("rejects empty string repo", function()
+        local ok, errs = spec.validate(make({ repo = "" }))
+        assert.is_false(ok)
+        assert.truthy(#errs > 0)
+    end)
+
+    it("rejects nil repo", function()
+        local ok, errs = spec.validate({ pin = false, lazy = false, enabled = true, priority = 50, dependencies = {} })
+        assert.is_false(ok)
+        assert.truthy(#errs > 0)
+    end)
+
+    it("rejects three refs set simultaneously", function()
+        local ok, errs = spec.validate(make({ branch = "main", tag = "v1", commit = "abc" }))
+        assert.is_false(ok)
+        local found = false
+        for _, e in ipairs(errs) do
+            if e:match("only one of") then found = true end
+        end
+        assert.is_true(found)
+    end)
+
+    it("rejects string lazy", function()
+        local ok, errs = spec.validate(make({ lazy = "true" }))
+        assert.is_false(ok)
+        assert.truthy(#errs > 0)
+    end)
+
+    it("rejects number enabled", function()
+        local ok, errs = spec.validate(make({ enabled = 1 }))
+        assert.is_false(ok)
+        assert.truthy(#errs > 0)
+    end)
+
+    it("rejects table init", function()
+        local ok, errs = spec.validate(make({ init = {} }))
+        assert.is_false(ok)
+        assert.truthy(#errs > 0)
+    end)
+end)
+
+describe("spec.parse — extra", function() -- extra
+    it("returns empty specs and errors for empty config", function()
+        -- Stub spec.load to return an empty table
+        local original_load = spec.load
+        spec.load = function() return {}, nil end
+        local specs, errors = spec.parse("dummy")
+        spec.load = original_load
+        assert.same({}, specs)
+        assert.same({}, errors)
+    end)
+
+    it("collects valid entries and errors from mixed input", function()
+        local original_load = spec.load
+        spec.load = function()
+            return {
+                "owner/good",
+                42,                -- invalid: not string or table
+                "also/valid",
+            }, nil
+        end
+        local specs, errors = spec.parse("dummy")
+        spec.load = original_load
+        assert.equal(2, #specs)
+        assert.equal("owner/good", specs[1].repo)
+        assert.equal("also/valid", specs[2].repo)
+        assert.equal(1, #errors)
+    end)
+end)
