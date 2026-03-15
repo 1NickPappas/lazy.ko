@@ -71,16 +71,27 @@ function LazyKo:addToMainMenu(menu_items)
                     for _, s in ipairs(self.specs) do
                         items[#items + 1] = {
                             text = s.repo,
-                            callback = function()
-                                local InfoMessage = require("ui/widget/infomessage")
-                                local UIManager = require("ui/uimanager")
-                                local details = s.repo
-                                if s.branch then details = details .. "\nBranch: " .. s.branch end
-                                if s.tag then details = details .. "\nTag: " .. s.tag end
-                                if s.commit then details = details .. "\nCommit: " .. s.commit end
-                                if s.pin then details = details .. "\nPinned" end
-                                UIManager:show(InfoMessage:new{ text = details })
-                            end,
+                            sub_item_table = {
+                                {
+                                    text = _("Info"),
+                                    callback = function()
+                                        local InfoMessage = require("ui/widget/infomessage")
+                                        local UIManager = require("ui/uimanager")
+                                        local details = s.repo
+                                        if s.branch then details = details .. "\nBranch: " .. s.branch end
+                                        if s.tag then details = details .. "\nTag: " .. s.tag end
+                                        if s.commit then details = details .. "\nCommit: " .. s.commit end
+                                        if s.pin then details = details .. "\nPinned" end
+                                        UIManager:show(InfoMessage:new{ text = details })
+                                    end,
+                                },
+                                {
+                                    text = _("Install"),
+                                    callback = function()
+                                        self:_installPlugin(s)
+                                    end,
+                                },
+                            },
                         }
                     end
                     if #items == 0 then
@@ -201,6 +212,58 @@ function LazyKo:addToMainMenu(menu_items)
             },
         },
     }
+end
+
+function LazyKo:_getPluginsDir()
+    local DataStorage = require("datastorage")
+    return DataStorage:getDataDir() .. "/plugins"
+end
+
+function LazyKo:_getGithubClient()
+    local gh = require("github")
+    return gh.new{ token = self.settings:readSetting("github_token") }
+end
+
+function LazyKo:_installPlugin(spec)
+    local ConfirmBox = require("ui/widget/confirmbox")
+    local InfoMessage = require("ui/widget/infomessage")
+    local UIManager = require("ui/uimanager")
+    local NetworkMgr = require("ui/network/manager")
+
+    if not NetworkMgr:isConnected() then
+        NetworkMgr:runWhenOnline(function()
+            self:_installPlugin(spec)
+        end)
+        return
+    end
+
+    UIManager:show(ConfirmBox:new{
+        text = _("Install " .. spec.repo .. "?"),
+        ok_text = _("Install"),
+        ok_callback = function()
+            local inst = require("installer")
+            local client = self:_getGithubClient()
+            local pipeline = inst.new(client)
+
+            UIManager:show(InfoMessage:new{
+                text = _("Installing " .. spec.repo .. "..."),
+                timeout = 1,
+            })
+
+            UIManager:scheduleIn(0.1, function()
+                local result, err = pipeline:install(spec, self:_getPluginsDir())
+                if not result then
+                    UIManager:show(InfoMessage:new{
+                        text = _("Install failed: ") .. tostring(err),
+                    })
+                    return
+                end
+                UIManager:show(InfoMessage:new{
+                    text = _("Installed " .. result.name .. "\nSHA: " .. result.sha:sub(1, 8)),
+                })
+            end)
+        end,
+    })
 end
 
 return LazyKo
