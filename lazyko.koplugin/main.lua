@@ -44,6 +44,16 @@ function LazyKo:init()
     -- Load lockfile
     local lf = require("lockfile")
     self.lockfile = lf.new()
+
+    -- First-run: auto-scan for existing plugins
+    if self.settings:isTrue("first_run") then
+        local sc = require("scanner")
+        local ignored = self.settings:readSetting("ignored_plugins") or {}
+        local s = sc.new(self.lockfile, self.specs, ignored)
+        self.discovered = s:scan(self:_getPluginsDir())
+        self.settings:saveSetting("first_run", false)
+        self.settings:flush()
+    end
 end
 
 function LazyKo:addToMainMenu(menu_items)
@@ -149,6 +159,132 @@ function LazyKo:addToMainMenu(menu_items)
                     UIManager:show(InfoMessage:new{
                         text = table.concat(self.spec_errors, "\n\n"),
                     })
+                end,
+            },
+            {
+                text_func = function()
+                    local discovered = self.discovered or {}
+                    if #discovered > 0 then
+                        return _("Discovered") .. " (" .. #discovered .. ")"
+                    end
+                    return _("Scan for plugins")
+                end,
+                sub_item_table_func = function()
+                    local items = {}
+                    local discovered = self.discovered or {}
+                    if #discovered == 0 then
+                        items[#items + 1] = {
+                            text = _("Scan now"),
+                            callback = function()
+                                local sc = require("scanner")
+                                local ignored = self.settings:readSetting("ignored_plugins") or {}
+                                local s = sc.new(self.lockfile, self.specs, ignored)
+                                self.discovered = s:scan(self:_getPluginsDir())
+                                local InfoMessage = require("ui/widget/infomessage")
+                                local UIManager = require("ui/uimanager")
+                                UIManager:show(InfoMessage:new{
+                                    text = _("Found " .. #self.discovered .. " unmanaged plugin(s)."),
+                                })
+                            end,
+                        }
+                    end
+                    for _, d in ipairs(discovered) do
+                        local confidence = d.guess and d.guess.confidence or "none"
+                        local guess_text = d.guess and d.guess.repo or "unknown"
+                        items[#items + 1] = {
+                            text = d.name .. " (" .. confidence .. ": " .. guess_text .. ")",
+                            sub_item_table = {
+                                {
+                                    text = _("Info"),
+                                    callback = function()
+                                        local InfoMessage = require("ui/widget/infomessage")
+                                        local UIManager = require("ui/uimanager")
+                                        local details = "Name: " .. d.name .. "\nDir: " .. d.dir
+                                        if d.meta then
+                                            if d.meta.fullname then details = details .. "\nFull name: " .. tostring(d.meta.fullname) end
+                                            if d.meta.description then details = details .. "\n" .. tostring(d.meta.description) end
+                                        end
+                                        if d.guess then
+                                            details = details .. "\nGuessed repo: " .. d.guess.repo .. " (" .. d.guess.confidence .. ")"
+                                        end
+                                        UIManager:show(InfoMessage:new{ text = details })
+                                    end,
+                                },
+                                {
+                                    text = _("Adopt"),
+                                    callback = function()
+                                        local sc = require("scanner")
+                                        local ignored = self.settings:readSetting("ignored_plugins") or {}
+                                        local s = sc.new(self.lockfile, self.specs, ignored)
+                                        if d.guess and d.guess.confidence == "low" then
+                                            local InputDialog = require("ui/widget/inputdialog")
+                                            local UIManager = require("ui/uimanager")
+                                            local dialog
+                                            dialog = InputDialog:new{
+                                                title = _("Enter repo for " .. d.name),
+                                                input = d.guess.repo,
+                                                buttons = {
+                                                    {
+                                                        {
+                                                            text = _("Cancel"),
+                                                            id = "close",
+                                                            callback = function()
+                                                                UIManager:close(dialog)
+                                                            end,
+                                                        },
+                                                        {
+                                                            text = _("Adopt"),
+                                                            is_enter_default = true,
+                                                            callback = function()
+                                                                d.guess.repo = dialog:getInputText()
+                                                                s:adopt(d)
+                                                                UIManager:close(dialog)
+                                                                local InfoMessage = require("ui/widget/infomessage")
+                                                                UIManager:show(InfoMessage:new{
+                                                                    text = _("Adopted " .. d.name),
+                                                                })
+                                                            end,
+                                                        },
+                                                    },
+                                                },
+                                            }
+                                            UIManager:show(dialog)
+                                            dialog:onShowKeyboard()
+                                        else
+                                            s:adopt(d)
+                                            local InfoMessage = require("ui/widget/infomessage")
+                                            local UIManager = require("ui/uimanager")
+                                            UIManager:show(InfoMessage:new{
+                                                text = _("Adopted " .. d.name),
+                                            })
+                                        end
+                                    end,
+                                },
+                                {
+                                    text = _("Ignore"),
+                                    callback = function()
+                                        local sc = require("scanner")
+                                        local ignored = self.settings:readSetting("ignored_plugins") or {}
+                                        local s = sc.new(self.lockfile, self.specs, ignored)
+                                        s:ignore(d.name, self.settings)
+                                        -- Remove from discovered list
+                                        for i, dd in ipairs(self.discovered) do
+                                            if dd.name == d.name then
+                                                table.remove(self.discovered, i)
+                                                break
+                                            end
+                                        end
+                                        local InfoMessage = require("ui/widget/infomessage")
+                                        local UIManager = require("ui/uimanager")
+                                        UIManager:show(InfoMessage:new{
+                                            text = _("Ignored " .. d.name),
+                                        })
+                                    end,
+                                },
+                            },
+                        }
+                    end
+                    return items
                 end,
             },
             {
