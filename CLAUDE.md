@@ -13,8 +13,15 @@ This is a KOReader plugin following the standard `.koplugin` structure:
 - **`lazyko.koplugin/`** — the installable plugin directory
   - `_meta.lua` — plugin metadata (name, description) used by KOReader's plugin loader
   - `main.lua` — entry point; extends `WidgetContainer`, registers into KOReader's main menu
+  - `spec.lua` — plugin spec parser: normalize, validate, and parse user plugin declarations
+  - `github.lua` — GitHub API client: HTTP requests, downloads, rate limit tracking
+  - `installer.lua` — install pipeline: resolve ref → download ZIP → extract → validate → rename
+  - `lockfile.lua` — JSON lockfile for installed plugin state (repo, SHA, ref)
+  - `scanner.lua` — discover and adopt unmanaged `.koplugin` directories
+  - `sync.lua` — reconciliation engine: compute status, check updates, clean/install/update
+  - `version.lua` — plugin version string
 
-KOReader plugins use an OOP pattern via `WidgetContainer:extend{}`. The plugin hooks into KOReader through `self.ui.menu:registerToMainMenu(self)` and implements `addToMainMenu()` to define menu entries.
+KOReader plugins use an OOP pattern via `WidgetContainer:extend{}`. The plugin hooks into KOReader through `self.ui.menu:registerToMainMenu(self)` and implements `addToMainMenu()` to define menu entries. Core modules use a `module.new()` constructor pattern with metatables.
 
 Key KOReader framework modules:
 - `ui/widget/container/widgetcontainer` — base class for plugins
@@ -25,8 +32,15 @@ Key KOReader framework modules:
 ## Language & Runtime
 
 - **Lua** (KOReader's embedded LuaJIT)
-- No external build system, package manager, or test framework configured yet
-- No linting or formatting tools configured yet
+- No external build system, package manager, or linting/formatting tools configured yet
+
+## Testing
+
+- **Framework:** [busted](https://lunarmodules.github.io/busted/) — run with `busted --verbose`
+- **Config:** `.busted` file sets `spec/` as root, loads `spec/helpers/mocks` as helper
+- **Mocks:** `spec/helpers/mocks.lua` pre-loads fake KOReader modules (`lfs`, `ssl.https`, `rapidjson`, `datastorage`, etc.) into `package.loaded` so plugin modules can be required without the KOReader runtime
+- **Mock state:** `_G._mock_lfs_attributes` and `_G._mock_lfs_dir` control filesystem mock behavior; automatically reset before each test
+- **Conventions:** Edge-case/error-path tests are grouped in `describe` blocks tagged with `-- extra` comments
 
 ## Constraints
 
