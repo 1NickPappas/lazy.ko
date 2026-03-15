@@ -20,11 +20,11 @@ Versions follow [Semantic Versioning](https://semver.org).
 ### [0.1.1] — The Clay
 > Prometheus shaped the first humans from river clay — the plugin skeleton, raw material given form.
 
-- [ ] Plugin boots and appears in KOReader menu
-- [ ] About screen showing current version
-- [ ] Basic file structure established
+- [x] Plugin boots and appears in KOReader menu
+- [x] About screen showing current version
+- [x] Basic file structure established
       (`_meta.lua`, `main.lua`, `version.lua`)
-- [ ] Settings persistence via `LuaSettings`
+- [x] Settings persistence via `LuaSettings`
       at standard KOReader config path
 
 > **Verify:** Open KOReader (emulator or Kindle). Tap the hamburger
@@ -36,14 +36,14 @@ Versions follow [Semantic Versioning](https://semver.org).
 ### [0.1.2] — The Blueprint
 > Before stealing fire, he needed a plan — the spec format that declares what to build.
 
-- [ ] Define `lazyko.lua` user config file format —
+- [x] Define `lazyko.lua` user config file format —
       declarative plugin specifications in Lua
-- [ ] Plugin identified by `"owner/repo"` string
+- [x] Plugin identified by `"owner/repo"` string
       (GitHub-centric, like lazy.nvim)
-- [ ] Spec supports fields: `repo`, `branch`, `tag`,
+- [x] Spec supports fields: `repo`, `branch`, `tag`,
       `commit`, `pin`, `lazy`, `enabled`, `priority`,
       `event`, `cond`, `init`, `config`, `dependencies`
-- [ ] Spec parser with validation and clear error messages
+- [x] Spec parser with validation and clear error messages
 - [ ] Example `lazyko.lua` included in docs
 
 > **Verify:** Create a `lazyko.lua` in the KOReader config directory
@@ -56,14 +56,14 @@ Versions follow [Semantic Versioning](https://semver.org).
 ### [0.1.3] — The Ascent
 > He climbed to Olympus under cover of night — the network client, reaching GitHub across the wire.
 
-- [ ] HTTP/HTTPS client layer using LuaSocket + LuaSec
-- [ ] GitHub API integration: fetch repo metadata,
+- [x] HTTP/HTTPS client layer using LuaSocket + LuaSec
+- [x] GitHub API integration: fetch repo metadata,
       list tags/branches, resolve HEAD SHA
-- [ ] GitHub ZIP archive downloads
+- [x] GitHub ZIP archive downloads
       (`/archive/{ref}.zip`) — no git binary needed
-- [ ] Rate limiting and retry logic
-- [ ] Optional GitHub token auth for higher rate limits
-- [ ] Connection error handling with user-friendly messages
+- [x] Rate limiting and retry logic
+- [x] Optional GitHub token auth for higher rate limits
+- [x] Connection error handling with user-friendly messages
 
 > **Verify:** Connect to WiFi. Open lazy.ko and trigger a connection
 > test (e.g. "Check connection" in menu). Confirm it returns repo
@@ -76,15 +76,15 @@ Versions follow [Semantic Versioning](https://semver.org).
 ### [0.1.4] — The Flame
 > He seized the fire in a fennel stalk — the install pipeline, carrying plugins down to the device.
 
-- [ ] Download plugin ZIP from GitHub archive URL
-- [ ] Extract ZIP to `plugins/` directory
-- [ ] Validate extracted plugin has `_meta.lua`
-- [ ] Rename extracted directory to `.koplugin` convention
-- [ ] Clean up temporary ZIP files after extraction
+- [x] Download plugin ZIP from GitHub archive URL
+- [x] Extract ZIP to `plugins/` directory
+- [x] Validate extracted plugin has `_meta.lua`
+- [x] Rename extracted directory to `.koplugin` convention
+- [x] Clean up temporary ZIP files after extraction
 - [ ] Progress feedback during download and extraction
-- [ ] Install confirmation dialog showing plugin name,
+- [x] Install confirmation dialog showing plugin name,
       repo, and version
-- [ ] Install result screen (success/failure with details)
+- [x] Install result screen (success/failure with details)
 
 > **Verify:** Add a real plugin spec to `lazyko.lua` (use a small
 > plugin like a community `.koplugin` on GitHub). Trigger install
@@ -99,17 +99,17 @@ Versions follow [Semantic Versioning](https://semver.org).
 ### [0.1.5] — The Hearth
 > Fire must be kept alive to be rekindled — the lockfile preserves the exact state of every install.
 
-- [ ] Write `lazyko-lock.json` after every install/update:
+- [x] Write `lazyko-lock.json` after every install/update:
       plugin name, source repo, installed SHA,
       install timestamp, spec hash
-- [ ] Parse existing lockfile on startup
-- [ ] "Restore" action: re-download each plugin
+- [x] Parse existing lockfile on startup
+- [x] "Restore" action: re-download each plugin
       to its locked SHA from GitHub
-- [ ] UI confirmation before restore ("This will revert
+- [x] UI confirmation before restore ("This will revert
       X plugins to their last known state. Continue?")
-- [ ] Restore result screen showing what was reverted
+- [x] Restore result screen showing what was reverted
       and what failed
-- [ ] Lockfile path and last-written timestamp
+- [x] Lockfile path and last-written timestamp
       visible in About screen
 
 > **Verify:** After installing a plugin via 0.1.4, check
@@ -124,21 +124,21 @@ Versions follow [Semantic Versioning](https://semver.org).
 ### [0.1.6] — The Forge
 > With fire and hearth, he taught humanity to shape the world — sync reconciles spec against reality.
 
-- [ ] On startup or manual trigger, reconcile `lazyko.lua`
+- [x] On startup or manual trigger, reconcile `lazyko.lua`
       against installed state:
       **clean** (remove plugins no longer in spec) →
       **install** (add plugins in spec but not on disk) →
       **update** (pull latest for outdated non-pinned plugins)
-- [ ] Auto-install missing plugins from spec on startup
+- [x] Auto-install missing plugins from spec on startup
       (configurable — `install_missing = true` by default)
-- [ ] Detect plugins removed from spec — prompt to clean
+- [x] Detect plugins removed from spec — prompt to clean
       (delete directory, remove from lockfile)
-- [ ] "Check for updates" comparing installed SHAs
+- [x] "Check for updates" comparing installed SHAs
       against GitHub HEAD for non-pinned plugins
-- [ ] "X updates available" count shown as subtitle
+- [x] "X updates available" count shown as subtitle
       in the lazy.ko menu entry
-- [ ] Bulk sync and per-plugin update actions
-- [ ] Clear status distinction in UI:
+- [x] Bulk sync and per-plugin update actions
+- [x] Clear status distinction in UI:
       up to date / update available / pinned /
       not installed / removed from spec / unknown
 - [ ] Progress feedback for multi-plugin operations
@@ -156,16 +156,16 @@ Versions follow [Semantic Versioning](https://semver.org).
 ### [0.1.7] — The Gift
 > He gave fire to all of humanity, not just those who asked — scanning and adopting existing plugins.
 
-- [ ] On first run, scan `plugins/` and detect
+- [x] On first run, scan `plugins/` and detect
       installed `.koplugin` directories not managed
       by lazy.ko
-- [ ] Match known plugins to GitHub repos
+- [x] Match known plugins to GitHub repos
       (by `_meta.lua` fields or directory name conventions)
-- [ ] Adopt manually-installed or AppStore plugins
+- [x] Adopt manually-installed or AppStore plugins
       into lazy.ko management
-- [ ] Adopted plugins added to lockfile with
+- [x] Adopted plugins added to lockfile with
       current state recorded
-- [ ] UI showing discovered plugins with
+- [x] UI showing discovered plugins with
       adopt/ignore options
 
 > **Verify:** Manually copy a `.koplugin/` into `plugins/` (or have
