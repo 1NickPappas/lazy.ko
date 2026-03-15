@@ -35,6 +35,11 @@ function LazyKo:init()
         self.settings:saveSetting("ignored_plugins", {})
     end
     self.settings:flush()
+
+    -- Parse user plugin specs
+    local spec = require("spec")
+    self.config_path = DataStorage:getSettingsDir() .. "/lazyko.lua"
+    self.specs, self.spec_errors = spec.parse(self.config_path)
 end
 
 function LazyKo:addToMainMenu(menu_items)
@@ -54,6 +59,54 @@ function LazyKo:addToMainMenu(menu_items)
                             .. " — " .. version.name
                             .. "\n\nA modern, lazy plugin manager for KOReader."
                             .. "\n\nSettings: " .. self.settings_path),
+                    })
+                end,
+            },
+            {
+                text_func = function()
+                    return _("Plugins") .. " (" .. #self.specs .. ")"
+                end,
+                sub_item_table_func = function()
+                    local items = {}
+                    for _, s in ipairs(self.specs) do
+                        items[#items + 1] = {
+                            text = s.repo,
+                            callback = function()
+                                local InfoMessage = require("ui/widget/infomessage")
+                                local UIManager = require("ui/uimanager")
+                                local details = s.repo
+                                if s.branch then details = details .. "\nBranch: " .. s.branch end
+                                if s.tag then details = details .. "\nTag: " .. s.tag end
+                                if s.commit then details = details .. "\nCommit: " .. s.commit end
+                                if s.pin then details = details .. "\nPinned" end
+                                UIManager:show(InfoMessage:new{ text = details })
+                            end,
+                        }
+                    end
+                    if #items == 0 then
+                        items[#items + 1] = {
+                            text = _("No plugins configured"),
+                            enabled = false,
+                        }
+                    end
+                    return items
+                end,
+            },
+            {
+                text_func = function()
+                    if #self.spec_errors > 0 then
+                        return _("Spec errors") .. " (" .. #self.spec_errors .. ")"
+                    end
+                    return _("Spec errors")
+                end,
+                enabled_func = function()
+                    return #self.spec_errors > 0
+                end,
+                callback = function()
+                    local InfoMessage = require("ui/widget/infomessage")
+                    local UIManager = require("ui/uimanager")
+                    UIManager:show(InfoMessage:new{
+                        text = table.concat(self.spec_errors, "\n\n"),
                     })
                 end,
             },
