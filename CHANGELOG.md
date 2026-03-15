@@ -10,11 +10,13 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ---
 
-## [0.1.0] — Bootstrap
-> Build the infrastructure bottom-up: skeleton, spec format, network,
-> install pipeline, lockfile, sync, and adoption of existing plugins.
+## [0.1.0] — Prometheus
+> Prometheus shaped humanity from clay and stole fire from the gods.
+> This release forges the essential tools from nothing.
 
-### [0.1.1] — Skeleton
+### [0.1.1] — The Clay
+> Prometheus shaped the first humans from river clay — the plugin skeleton, raw material given form.
+
 - [ ] Plugin boots and appears in KOReader menu
 - [ ] About screen showing current version
 - [ ] Basic file structure established
@@ -28,7 +30,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > `lazyko.koplugin/` exists in `plugins/` and a settings file was
 > written to the KOReader config directory.
 
-### [0.1.2] — Plugin Spec Format
+### [0.1.2] — The Blueprint
+> Before stealing fire, he needed a plan — the spec format that declares what to build.
+
 - [ ] Define `lazyko.lua` user config file format —
       declarative plugin specifications in Lua
 - [ ] Plugin identified by `"owner/repo"` string
@@ -46,7 +50,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > string, unknown field) — a clear error message names the bad entry
 > and what's wrong. Remove the bad entry — error clears on next open.
 
-### [0.1.3] — Network Client
+### [0.1.3] — The Ascent
+> He climbed to Olympus under cover of night — the network client, reaching GitHub across the wire.
+
 - [ ] HTTP/HTTPS client layer using LuaSocket + LuaSec
 - [ ] GitHub API integration: fetch repo metadata,
       list tags/branches, resolve HEAD SHA
@@ -64,7 +70,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > GitHub token is configured in settings, verify higher rate limits
 > are reported.
 
-### [0.1.4] — Install Pipeline
+### [0.1.4] — The Flame
+> He seized the fire in a fennel stalk — the install pipeline, carrying plugins down to the device.
+
 - [ ] Download plugin ZIP from GitHub archive URL
 - [ ] Extract ZIP to `plugins/` directory
 - [ ] Validate extracted plugin has `_meta.lua`
@@ -85,7 +93,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > files remain in any temp directory. Restart KOReader — the
 > installed plugin loads and appears in the menu.
 
-### [0.1.5] — Lockfile
+### [0.1.5] — The Hearth
+> Fire must be kept alive to be rekindled — the lockfile preserves the exact state of every install.
+
 - [ ] Write `lazyko-lock.json` after every install/update:
       plugin name, source repo, installed SHA,
       install timestamp, spec hash
@@ -108,7 +118,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > The `.koplugin/` directory is back. Check the About screen — it
 > shows the lockfile path and last-written timestamp.
 
-### [0.1.6] — Sync
+### [0.1.6] — The Forge
+> With fire and hearth, he taught humanity to shape the world — sync reconciles spec against reality.
+
 - [ ] On startup or manual trigger, reconcile `lazyko.lua`
       against installed state:
       **clean** (remove plugins no longer in spec) →
@@ -138,7 +150,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > shows "1 update available." Tap sync — the plugin updates to the
 > new SHA. Lockfile reflects the new SHA and timestamp.
 
-### [0.1.7] — Scan Existing Plugins
+### [0.1.7] — The Gift
+> He gave fire to all of humanity, not just those who asked — scanning and adopting existing plugins.
+
 - [ ] On first run, scan `plugins/` and detect
       installed `.koplugin` directories not managed
       by lazy.ko
@@ -162,11 +176,13 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ---
 
-## [0.2.0] — Make It Safe
-> Reproducibility and recovery: snapshots, pinning,
-> uninstall, offline mode, and error recovery.
+## [0.2.0] — Aegis
+> The divine shield of Zeus and Athena — impenetrable, unyielding.
+> This release protects everything Prometheus built.
 
-### [0.2.1] — Pre-Update Snapshots
+### [0.2.1] — The Bronze
+> Cast from divine bronze before the shield takes shape — pre-update snapshots, the raw backup.
+
 - [ ] Before any install or update operation begins,
       automatically write a backup snapshot:
       `lazyko-lock.backup.json`
@@ -183,7 +199,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > pre-operation state. The backup file's timestamp is visible in
 > the menu entry.
 
-### [0.2.2] — Version Pinning
+### [0.2.2] — The Rivets
+> Hammered tight so nothing slips — version pinning locks plugins to an exact SHA, tag, or branch.
+
 - [ ] Respect `pin = true` in plugin spec
 - [ ] Support pinning to: SHA, branch, tag,
       or semver range
@@ -200,7 +218,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > (tag) and `pin = "abc1234"` (SHA) — plugin stays at that exact
 > ref across syncs.
 
-### [0.2.3] — Clean Uninstall
+### [0.2.3] — The Edge
+> The sharp rim that cuts clean — uninstall removes everything without leaving traces.
+
 - [ ] Full plugin removal: delete `.koplugin` folder,
       remove from lockfile, clear cached metadata
 - [ ] Block uninstall if other plugins depend on this one
@@ -216,7 +236,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > with a message naming the dependent plugin and an "Uninstall
 > anyway" override option.
 
-### [0.2.4] — Offline Mode
+### [0.2.4] — The Tortoise
+> Shields locked overhead, the testudo holds when surrounded — offline mode, when the network is gone.
+
 - [ ] Cache plugin metadata locally for offline browsing
 - [ ] Graceful UI when network is unavailable —
       show cached data with "offline" indicator
@@ -234,7 +256,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > open). If a ZIP was previously downloaded and cached, "Restore"
 > works fully offline.
 
-### [0.2.5] — Error Recovery
+### [0.2.5] — The Mend
+> After battle, the shield is repaired — error recovery, rollback, atomic installs.
+
 - [ ] Atomic installs: write to temp directory,
       move to final location only on success
 - [ ] Rollback on failure: restore previous plugin
@@ -254,11 +278,13 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ---
 
-## [0.3.0] — Don't Load What You Don't Need
-> The lazy loading engine. Most impactful release for
-> e-ink hardware performance.
+## [0.3.0] — Morpheus
+> God of dreams — nothing wakes without purpose. Plugins sleep as
+> stubs until an event calls them to life. The lazy loading engine.
 
-### [0.3.1] — Trigger Declaration
+### [0.3.1] — The Sandman
+> He sprinkles sand to choose who sleeps and what wakes them — trigger declarations, conditions, priorities.
+
 - [ ] `event` field in plugin spec accepting
       KOReader event names
       (e.g. `"DocumentOpened"`, `"NetworkConnected"`)
@@ -287,7 +313,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > one eager plugin and `priority = 100` on another — confirm load
 > order matches priority (lower first) in the timing log.
 
-### [0.3.2] — Stub Loader
+### [0.3.2] — The Cocoon
+> Wrapped in dreamsilk, weightless until called — the stub loader, dormant until an event fires.
+
 - [ ] On startup, register lightweight event stubs
       instead of calling `init()` for lazy plugins
 - [ ] Stub listens for declared trigger event
@@ -310,7 +338,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > Verify no stub remains — the lazy plugin behaves identically
 > to an eager-loaded one after trigger.
 
-### [0.3.3] — Load-on-Demand API
+### [0.3.3] — The Whisper
+> A voice in the dark that wakes exactly the right dreamer — the load-on-demand API.
+
 - [ ] Public `LazyKo:require("plugin_name")` function
       any module can call to load a specific plugin
       programmatically if not yet loaded
@@ -324,7 +354,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > error, no double-initialization (no-op). Call it on an
 > already-loaded eager plugin — also a no-op with no error.
 
-### [0.3.4] — Startup Timing Log
+### [0.3.4] — The Dream Journal
+> Every dream remembered, what woke and why — the startup timing log.
+
 - [ ] On each boot, write a JSON timing log:
       which plugins loaded eagerly, which lazily,
       what event triggered each, milliseconds per plugin
@@ -341,11 +373,13 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ---
 
-## [0.4.0] — Know What You Have
-> Extended metadata, dependencies, conflicts,
-> and a dedicated plugin detail view.
+## [0.4.0] — Athena
+> Goddess of wisdom — see the full picture before acting. Extended
+> metadata, dependency resolution, conflict detection, and the detail view.
 
-### [0.4.1] — Extended Metadata Parsing
+### [0.4.1] — The Scroll
+> Knowledge written down before it can be shared — extended metadata parsed from every plugin.
+
 - [ ] Parse optional fields from `_meta.lua`:
       `version`, `author`, `homepage`,
       `min_koreader_version`, `license`
@@ -360,7 +394,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > KOReader. Attempt to install — blocked with a message like
 > "Requires KOReader 2025.01 or later (you have 2024.11)."
 
-### [0.4.2] — Dependency Declaration
+### [0.4.2] — The Web
+> Athena at her loom, every thread connected — dependency declaration and auto-resolution.
+
 - [ ] `dependencies` field in plugin spec
 - [ ] On install: detect missing dependencies and
       queue them automatically
@@ -375,7 +411,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > — a warning names the dependent plugin. Open the main plugin's
 > detail screen — its dependency tree is shown.
 
-### [0.4.3] — Conflict Detection
+### [0.4.3] — The Owl
+> Her owl spots danger in the dark before it strikes — conflict detection between plugins.
+
 - [ ] `conflicts` field in plugin spec
 - [ ] Warn before installing a plugin that conflicts
       with an already-installed one
@@ -387,7 +425,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > installed). Install anyway?" The conflict is visible in both
 > plugins' detail screens.
 
-### [0.4.4] — Plugin Detail View
+### [0.4.4] — The Mirror
+> Her polished shield showed Perseus the truth — the plugin detail view, reflecting everything.
+
 - [ ] Dedicated screen per plugin showing:
       name, version, author, homepage, description,
       installed SHA, latest SHA, dependencies,
@@ -407,11 +447,13 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ---
 
-## [0.5.0] — See What's Happening
-> Observability: profiler, health checks, traces,
-> background updates, and dependency visualization.
+## [0.5.0] — Argus
+> The hundred-eyed giant who saw everything at once. Startup profiler,
+> health checks, load traces, background updates, and dependency graph.
 
-### [0.5.1] — Startup Profiler UI
+### [0.5.1] — The First Eye
+> The first of a hundred eyes opens — the startup profiler UI brings load times into focus.
+
 - [ ] Profiler screen in plugin manager:
       list of all plugins with load type
       (eager/lazy), trigger event, and init time in ms
@@ -426,7 +468,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > top of the screen shows total startup time (e.g. "Total: 342ms,
 > 8 eager, 3 lazy").
 
-### [0.5.2] — Plugin Health Checks
+### [0.5.2] — The Pulse
+> Not just seeing, but feeling — health checks monitor each plugin's vital signs.
+
 - [ ] Plugins can optionally export a `health()` function
       returning:
       `{ status = "ok" | "warn" | "error", message = "..." }`
@@ -441,7 +485,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > unhealthy plugin. Dismiss the banner — it stays dismissed until
 > the next health check cycle.
 
-### [0.5.3] — "Why Is This Loaded?" Trace
+### [0.5.3] — The Thread
+> Following the thread back through the labyrinth — "why is this loaded?" traces the chain.
+
 - [ ] Tap any plugin in the profiler to see:
       the exact event chain that caused it to load,
       which plugin triggered its dependency load
@@ -453,7 +499,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > which was triggered by ..."). Tap an eager plugin — trace shows
 > "Loaded at startup, priority 50, init time 12ms."
 
-### [0.5.4] — Background Update Checker
+### [0.5.4] — The Sentinel
+> The guard who never sleeps, always watching — background update checker, awareness without action.
+
 - [ ] Scheduled task via `UIManager:scheduleIn` that runs
       after boot on WiFi (configurable delay, default 30 min)
 - [ ] Compares installed SHAs against GitHub HEAD
@@ -470,7 +518,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > — only awareness. Disable the toggle in settings — reboot —
 > no background check runs (no network activity after boot).
 
-### [0.5.5] — Dependency Graph View
+### [0.5.5] — The Constellation
+> Stars alone are points of light; connected, they tell stories — the dependency graph.
+
 - [ ] Text-tree view of the full dependency graph:
       which plugins depend on which others
 - [ ] Orphaned installs highlighted
@@ -488,11 +538,13 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ---
 
-## [0.6.0] — The Full Stack
-> Config profiles, export/import, user patches,
-> dev mode, self-update, and the complete management UI.
+## [0.6.0] — Olympus
+> Where all the gods gather — the seat of the complete pantheon.
+> Config profiles, export/import, patches, dev mode, and the full UI.
 
-### [0.6.1] — Config Profiles
+### [0.6.1] — The Thrones
+> Every god has their seat, shaped to their nature — config profiles for different use cases.
+
 - [ ] Named sets of enabled/disabled plugins
       (e.g. "Reading", "Minimal", "Full")
 - [ ] Switch profiles from the menu
@@ -507,7 +559,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > the enabled/disabled list. Import it on a fresh setup — same
 > profile is restored.
 
-### [0.6.2] — Export / Import Config
+### [0.6.2] — The Envoy
+> Hermes carried messages between realms — export/import carries your setup between devices.
+
 - [ ] Export full plugin setup as a single JSON file:
       spec + lockfile + enabled states + profile
 - [ ] Import on a new device to reproduce
@@ -522,7 +576,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > activates the same profile. Both devices end up with identical
 > plugin environments.
 
-### [0.6.3] — User Patch Unification
+### [0.6.3] — The Tapestry
+> The great weaving that binds Olympus — user patches unified into the plugin pipeline.
+
 - [ ] User patches declared as `type = "patch"`
       managed through the same install/lock/update/restore
       pipeline as plugins
@@ -541,7 +597,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > both patches and the overlapping function. The patch ordering
 > (numbered) is respected during application.
 
-### [0.6.4] — Local Dev Mode
+### [0.6.4] — The Workshop
+> Hephaestus's forge, where gods come to build — local dev mode for plugin creators.
+
 - [ ] `dev = true` flag in plugin spec loads plugin
       from a local directory instead of installed copy
 - [ ] Dev plugins excluded from lockfile
@@ -555,7 +613,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > take effect immediately. The plugin shows a "DEV" badge in the
 > plugin list. Check the lockfile — no entry for the dev plugin.
 
-### [0.6.5] — OTA Self-Update
+### [0.6.5] — The Ambrosia
+> Food of the gods, granting renewal — OTA self-update keeps lazy.ko immortal.
+
 - [ ] lazy.ko manages its own updates through
       the same pipeline it uses for other plugins
 - [ ] Own lockfile entry and restore path
@@ -569,7 +629,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 > The About screen reflects the new SHA. The lockfile has an entry
 > for lazy.ko itself.
 
-### [0.6.6] — Full Management UI
+### [0.6.6] — The Pantheon
+> The temple housing every god under one roof — the full tabbed management UI.
+
 - [ ] Unified screen with tabs:
       Installed / Updates / Health / Profiler /
       Patches / Settings

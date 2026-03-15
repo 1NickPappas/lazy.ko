@@ -19,14 +19,14 @@ and no shell access. Every feature is designed around that reality.
 
 > 🚧 Early development — v0.1.0 in progress
 
-| Release | Codename                       | Status      |
-|---------|--------------------------------|-------------|
-| v0.1.0  | Bootstrap                      | 🔨 Building |
-| v0.2.0  | Make It Safe                   | 📋 Planned  |
-| v0.3.0  | Don't Load What You Don't Need | 📋 Planned  |
-| v0.4.0  | Know What You Have             | 📋 Planned  |
-| v0.5.0  | See What's Happening           | 📋 Planned  |
-| v0.6.0  | The Full Stack                 | 📋 Planned  |
+| Release | Codename   | Theme                          | Status      |
+|---------|------------|--------------------------------|-------------|
+| v0.1.0  | Prometheus | Forge the essential tools       | 🔨 Building |
+| v0.2.0  | Aegis      | Protect what was built          | 📋 Planned  |
+| v0.3.0  | Morpheus   | Sleep until needed              | 📋 Planned  |
+| v0.4.0  | Athena     | Know what you have              | 📋 Planned  |
+| v0.5.0  | Argus      | See everything at once          | 📋 Planned  |
+| v0.6.0  | Olympus    | Where it all comes together     | 📋 Planned  |
 
 See [CHANGELOG.md](./CHANGELOG.md) for progress.
 
